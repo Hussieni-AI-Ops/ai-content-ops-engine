@@ -89,17 +89,17 @@
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "appQP2qmQcdZJAMGD",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
-          "cachedResultName": "Client Leads Tracker - Husseini",
-          "cachedResultUrl": "https://airtable.com/appQP2qmQcdZJAMGD"
+          "cachedResultName": "Client Leads Tracker",
+          "cachedResultUrl": "https://airtable.com"
         },
         "table": {
           "__rl": true,
-          "value": "tblLEXylGvMFSwADi",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "Client Leads",
-          "cachedResultUrl": "https://airtable.com/appQP2qmQcdZJAMGD/tblLEXylGvMFSwADi"
+          "cachedResultUrl": "https://airtable.com"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -300,17 +300,17 @@
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "appQP2qmQcdZJAMGD",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
-          "cachedResultName": "Client Leads Tracker - Husseini",
-          "cachedResultUrl": "https://airtable.com/appQP2qmQcdZJAMGD"
+          "cachedResultName": "Client Leads Tracker",
+          "cachedResultUrl": "https://airtable.com"
         },
         "table": {
           "__rl": true,
-          "value": "tblLEXylGvMFSwADi",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "Client Leads",
-          "cachedResultUrl": "https://airtable.com/appQP2qmQcdZJAMGD/tblLEXylGvMFSwADi"
+          "cachedResultUrl": "https://airtable.com"
         },
         "columns": {
           "mappingMode": "defineBelow",
