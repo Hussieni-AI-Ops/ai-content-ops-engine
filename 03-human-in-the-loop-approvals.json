@@ -17,7 +17,7 @@
     {
       "parameters": {
         "operation": "sendAndWait",
-        "sendTo": "hussieni.aiops@gmail.com",
+        "sendTo": "YOUR_EMAIL_HERE",
         "subject": "={{ `[Approval Needed] ${String($json.tier ?? 'Lead').replace(/[\\r\\n]+/g, ' ').trim()} Outreach - ${String($json.lead_name ?? $json.lead_email ?? 'New Lead').replace(/[\\r\\n]+/g, ' ').trim()}`.slice(0, 180) }}",
         "message": "={{ `Lead: ${$json?.lead_name || 'N/A'} (${$json?.lead_email || 'N/A'})\\nTier: ${$json?.tier || 'N/A'}\\nRecord ID: ${$json?.record_id || 'N/A'}\\n\\nDraft outreach:\\n${String($json?.draft_message ?? '').trim().slice(0, 4000)}` }}",
         "approvalOptions": {
