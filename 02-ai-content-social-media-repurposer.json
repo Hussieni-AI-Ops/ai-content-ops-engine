@@ -86,12 +86,12 @@
     {
       "parameters": {
         "dataTableId": {
-          "__rl": true,
-          "value": "mua215G0XXaAv33N",
-          "mode": "list",
-          "cachedResultName": "Content Calender AI",
-          "cachedResultUrl": "/projects/xhI0TNlww2TLOO2F/datatables/mua215G0XXaAv33N"
-        },
+  "__rl": true,
+  "value": "YOUR_DATA_TABLE_ID",
+  "mode": "list",
+  "cachedResultName": "Content Calender AI",
+  "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_DATA_TABLE_ID"
+},
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
@@ -254,12 +254,12 @@
     {
       "parameters": {
         "workflowId": {
-          "__rl": true,
-          "value": "egbn6AvYe5dyX1YW",
-          "mode": "list",
-          "cachedResultUrl": "/workflow/egbn6AvYe5dyX1YW",
-          "cachedResultName": "Human-in-the-Loop Approvals - Husseini"
-        },
+  "__rl": true,
+  "value": "YOUR_APPROVAL_WORKFLOW_ID",
+  "mode": "list",
+  "cachedResultUrl": "/workflow/YOUR_APPROVAL_WORKFLOW_ID",
+  "cachedResultName": "Human-in-the-Loop Approvals"
+},
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {},
@@ -279,7 +279,7 @@
         160
       ],
       "id": "be4b8b01-e441-44cb-a65f-88be041e66e1",
-      "name": "Call 'Human-in-the-Loop Approvals - Husseini'"
+      "name": "Call 'Human-in-the-Loop Approvals'"
     },
     {
       "parameters": {
@@ -402,14 +402,14 @@
       "main": [
         [
           {
-            "node": "Call 'Human-in-the-Loop Approvals - Husseini'",
+            "node": "Call 'Human-in-the-Loop Approvals'",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Call 'Human-in-the-Loop Approvals - Husseini'": {
+    "Call 'Human-in-the-Loop Approvals'": {
       "main": [
         [
           {
