@@ -90,7 +90,7 @@
     },
     {
       "parameters": {
-        "sendTo": "hussieni.aiops@gmail.com",
+        "sendTo": "YOUR_EMAIL_HERE",
         "subject": "=Today's Ready-to-Post Pack: {{ $json.Brand }}",
         "message": "=<div style=\"font-family: Arial, sans-serif; color: #1f2937; max-width: 640px; margin: 0 auto; line-height: 1.6;\">   <h2 style=\"margin-bottom: 8px;\">Today's Posting Brief: {{ $json.Brand }}</h2>   <hr style=\"border: none; border-top: 1px solid #e5e7eb; margin: 12px 0;\" />   <h3>LinkedIn Post</h3>   <p style=\"white-space: pre-line;\">{{ $json.LinkedInPost }}</p>   <h3>Instagram Caption</h3>   <p style=\"white-space: pre-line;\">{{ $json.InstagramCaption }}</p>   <h3>X / Twitter Thread</h3>   <p style=\"white-space: pre-line;\">{{ $json.TwitterThread }}</p>   <h3>Newsletter</h3>   <p><strong>Subject:</strong> {{ $json.NewsletterSubject }}</p>   <p style=\"white-space: pre-line;\">{{ $json.NewsletterBody }}</p> </div>",
         "options": {
