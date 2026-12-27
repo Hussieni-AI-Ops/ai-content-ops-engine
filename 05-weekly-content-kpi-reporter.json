@@ -1,0 +1,137 @@
+{
+  "name": "Weekly Content KPI Reporter - Husseini.",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "f20b8b1c-8352-445d-9fc9-954a7e61c159",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mua215G0XXaAv33N",
+          "mode": "list",
+          "cachedResultName": "Content Calender AI",
+          "cachedResultUrl": "/projects/xhI0TNlww2TLOO2F/datatables/mua215G0XXaAv33N"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        -48
+      ],
+      "id": "b62eb96b-166d-4712-b8d3-6e47872deff6",
+      "name": "Get All Content Packs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all()\n  .map((item) => item.json)\n  .filter((row) => row && row.Brand);\n\nconst nowMs = Date.now();\nconst sevenDaysMs = 7 * 24 * 60 * 60 * 1000;\n\nlet totalPacks = rows.length;\nlet totalSent = 0;\nlet sentLast7Days = 0;\nconst queuedBrands = [];\n\nfor (const row of rows) {\n  const status = String(row.Status || '').trim();\n  if (status === 'Sent') {\n    totalSent += 1;\n    const sentTime = row.SentAt ? Date.parse(row.SentAt) : NaN;\n    if (!Number.isNaN(sentTime) && (nowMs - sentTime) <= sevenDaysMs) {\n      sentLast7Days += 1;\n    }\n  } else {\n    queuedBrands.push(row.Brand);\n  }\n}\n\nconst queuedCount = queuedBrands.length;\nconst lowQueueAlert = queuedCount < 3;\n\nreturn [\n  {\n    json: {\n      totalPacks,\n      totalSent,\n      sentLast7Days,\n      queuedCount,\n      lowQueueAlert,\n      queuedListText: queuedBrands.length > 0 ? queuedBrands.join(', ') : 'None queued right now',\n      statusBadge: lowQueueAlert ? 'LOW QUEUE — Add more drafts soon' : 'Queue Healthy',\n      reportDate: new Date().toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo' }),\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -48
+      ],
+      "id": "81cfedc8-16ca-4fb8-bf10-4b51f8ddeaa6",
+      "name": "Calculate Weekly KPIs"
+    },
+    {
+      "parameters": {
+        "sendTo": "hussieni.aiops@gmail.com",
+        "subject": "=Weekly Content KPI Report ({{ $json.reportDate }}) — {{ $json.queuedCount }} Queued",
+        "message": "=<div style=\"font-family: Arial, sans-serif; color: #1f2937; max-width: 600px; margin: 0 auto; line-height: 1.6;\">   <h2 style=\"margin-bottom: 6px; color: #111827;\">Weekly Content KPI Report</h2>   <p style=\"margin-top: 0; color: #4b5563;\">Content Calender AI snapshot ({{ $json.reportDate }} · Africa/Cairo)</p>   <hr style=\"border: none; border-top: 1px solid #e5e7eb; margin: 14px 0;\" />   <div style=\"background: #f3f4f6; padding: 14px 16px; border-radius: 6px; margin-bottom: 16px;\">     <p style=\"margin: 0 0 6px;\"><strong>Queue Health:</strong> {{ $json.statusBadge }}</p>     <p style=\"margin: 0 0 6px;\"><strong>Total Packs Stored:</strong> {{ $json.totalPacks }}</p>     <p style=\"margin: 0 0 6px;\"><strong>Sent in Last 7 Days:</strong> {{ $json.sentLast7Days }}</p>     <p style=\"margin: 0 0 6px;\"><strong>Total Sent All-Time:</strong> {{ $json.totalSent }}</p>     <p style=\"margin: 0;\"><strong>Currently Queued:</strong> {{ $json.queuedCount }}</p>   </div>   <p style=\"margin-bottom: 0;\">     <strong>Next Queued Brands:</strong> {{ $json.queuedListText }}   </p> </div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        544,
+        -48
+      ],
+      "id": "dfb340a2-a6f9-4b23-b5af-c49a2e303dc5",
+      "name": "Send Weekly KPI Report",
+      "webhookId": "0dd49219-f374-4d7a-b09d-a3c96099e774",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get All Content Packs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Content Packs": {
+      "main": [
+        [
+          {
+            "node": "Calculate Weekly KPIs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Weekly KPIs": {
+      "main": [
+        [
+          {
+            "node": "Send Weekly KPI Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "xt1DDX75McJR5JBh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3a56690d-d393-470d-908f-cfef0f0df30b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
+  },
+  "nodeGroups": [],
+  "id": "yR85nM73hXLrKqiA",
+  "tags": []
+}

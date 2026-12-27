@@ -1,0 +1,301 @@
+{
+  "name": "Content Calendar Daily Digest - Husseini.",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        -96
+      ],
+      "id": "e1597d93-7a64-4f49-ba88-62bb96814958",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mua215G0XXaAv33N",
+          "mode": "list",
+          "cachedResultName": "Content Calender AI",
+          "cachedResultUrl": "/projects/xhI0TNlww2TLOO2F/datatables/mua215G0XXaAv33N"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Status",
+              "condition": "neq",
+              "keyValue": "Sent"
+            },
+            {
+              "keyName": "Status",
+              "condition": "isEmpty"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        -96
+      ],
+      "id": "b0d205b3-71db-46e7-beb8-f1452bd48b14",
+      "name": "Get Next Queued Pack"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c9895467-3085-4a4b-8420-4c0bde57c0eb",
+              "leftValue": "={{ $json.Brand }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        160,
+        -96
+      ],
+      "id": "da8cf56d-16d2-4d0b-bcea-2f8711175aed",
+      "name": "Has Queued Pack?"
+    },
+    {
+      "parameters": {
+        "sendTo": "hussieni.aiops@gmail.com",
+        "subject": "=Today's Ready-to-Post Pack: {{ $json.Brand }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; color: #1f2937; max-width: 640px; margin: 0 auto; line-height: 1.6;\">   <h2 style=\"margin-bottom: 8px;\">Today's Posting Brief: {{ $json.Brand }}</h2>   <hr style=\"border: none; border-top: 1px solid #e5e7eb; margin: 12px 0;\" />   <h3>LinkedIn Post</h3>   <p style=\"white-space: pre-line;\">{{ $json.LinkedInPost }}</p>   <h3>Instagram Caption</h3>   <p style=\"white-space: pre-line;\">{{ $json.InstagramCaption }}</p>   <h3>X / Twitter Thread</h3>   <p style=\"white-space: pre-line;\">{{ $json.TwitterThread }}</p>   <h3>Newsletter</h3>   <p><strong>Subject:</strong> {{ $json.NewsletterSubject }}</p>   <p style=\"white-space: pre-line;\">{{ $json.NewsletterBody }}</p> </div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -96
+      ],
+      "id": "f3759534-3452-4f07-b9ee-66a580639657",
+      "name": "Send a message",
+      "webhookId": "c4d4c4cd-430f-45ab-9a41-ca2b9f407175",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "mua215G0XXaAv33N",
+          "mode": "list",
+          "cachedResultName": "Content Calender AI",
+          "cachedResultUrl": "/projects/xhI0TNlww2TLOO2F/datatables/mua215G0XXaAv33N"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('Get Next Queued Pack').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Sent",
+            "SentAt": "={{ $now.setZone('Africa/Cairo').toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Brand",
+              "displayName": "Brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "LinkedInPost",
+              "displayName": "LinkedInPost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "InstagramCaption",
+              "displayName": "InstagramCaption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "TwitterThread",
+              "displayName": "TwitterThread",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "NewsletterSubject",
+              "displayName": "NewsletterSubject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "NewsletterBody",
+              "displayName": "NewsletterBody",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "SentAt",
+              "displayName": "SentAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        -96
+      ],
+      "id": "ed650cbc-0d24-446a-a36c-eba711738c8f",
+      "name": "Mark Pack Sent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Next Queued Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Next Queued Pack": {
+      "main": [
+        [
+          {
+            "node": "Has Queued Pack?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Queued Pack?": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Mark Pack Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "xt1DDX75McJR5JBh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "f386c46c-366c-46ea-81b3-714109b625df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
+  },
+  "nodeGroups": [],
+  "id": "4g5Op4buIcCKZftV",
+  "tags": []
+}
