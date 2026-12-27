@@ -1,0 +1,459 @@
+{
+  "name": "AI Content & Social Media Repurposer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Content & Social Media Repurposer",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Brand or Product Name"
+            },
+            {
+              "fieldLabel": "Recipient Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Target Audience & Tone"
+            },
+            {
+              "fieldLabel": "Core Topic or Source Text",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bde842d5-aa02-4591-aa20-3312adc00b83",
+      "name": "On form submission",
+      "webhookId": "3eef1dc5-0a70-4462-a1c3-3193e3548153"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Senior Content Strategist & Social Media Copywriter. Repurpose the core topic below into 4 distinct, high-converting marketing assets tailored specifically to the target audience and tone:\n1. LinkedIn Post (hook-driven, scannable paragraphs, clear CTA)\n2. Instagram Caption (engaging opening line, practical takeaways, 5-8 relevant hashtags)\n3. X / Twitter Thread (3 short, punchy tweets separated by \"---\")\n4. Email Newsletter Snippet (compelling subject line + short, persuasive body)\n\nBrand / Product: {{ $json['Brand or Product Name'] }}\nTarget Audience & Tone: {{ $json['Target Audience & Tone'] }}\nCore Topic / Source Text: {{ $json['Core Topic or Source Text'] }}\n",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "259142bb-b480-452c-b8c7-3995669a398c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        208
+      ],
+      "id": "50379cda-93ba-44c2-957c-1f0378bf3834",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"linkedinPost\": \"Stop losing e-commerce sales after 6 PM...\",\n  \"instagramCaption\": \"Manual spreadsheets and slow replies cost online stores thousands every month...\",\n  \"twitterThread\": \"1/ Running an online store shouldn't mean working 16-hour days...\\n---\\n2/ Most store owners spend 45+ minutes every morning...\\n---\\n3/ Here is how 24/7 AI support + automated 8 AM KPI reports change the game...\",\n  \"newsletterSubject\": \"How NileCart automates support & morning sales reports\",\n  \"newsletterBody\": \"Hi there,\\n\\nImagine waking up to a clean 8 AM KPI report while your customer inquiries were answered automatically overnight...\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        208
+      ],
+      "id": "ecc80d72-01ea-4e5a-98bd-f74ccc72d782",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "mua215G0XXaAv33N",
+          "mode": "list",
+          "cachedResultName": "Content Calender AI",
+          "cachedResultUrl": "/projects/xhI0TNlww2TLOO2F/datatables/mua215G0XXaAv33N"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Brand": "={{ $('On form submission').item.json['Brand or Product Name'] }}",
+            "LinkedInPost": "={{ $('Basic LLM Chain').item.json.output.linkedinPost }}",
+            "InstagramCaption": "={{ $('Basic LLM Chain').item.json.output.instagramCaption }}",
+            "TwitterThread": "={{ $('Basic LLM Chain').item.json.output.twitterThread }}",
+            "NewsletterSubject": "={{ $('Basic LLM Chain').item.json.output.newsletterSubject }}",
+            "NewsletterBody": "={{ $('Basic LLM Chain').item.json.output.newsletterBody }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Brand",
+              "displayName": "Brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "LinkedInPost",
+              "displayName": "LinkedInPost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "InstagramCaption",
+              "displayName": "InstagramCaption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "TwitterThread",
+              "displayName": "TwitterThread",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "NewsletterSubject",
+              "displayName": "NewsletterSubject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "NewsletterBody",
+              "displayName": "NewsletterBody",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        144
+      ],
+      "id": "9132cd56-b65e-4a6c-844b-e41ccfaddd93",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Recipient Email'] }}",
+        "subject": "=🚀 Ready-to-Post Content Pack: {{ $json.Brand }}\n",
+        "message": "=<h3>🚀 Multi-Platform Content Pack for {{ $json.Brand }}</h3>\n<hr>\n<h4>💼 LinkedIn Post</h4>\n<p style=\"white-space: pre-line; background: #f8f9fa; padding: 12px; border-radius: 6px;\">{{ $json.LinkedInPost }}</p>\n<h4>📸 Instagram Caption</h4>\n<p style=\"white-space: pre-line; background: #f8f9fa; padding: 12px; border-radius: 6px;\">{{ $json.InstagramCaption }}</p>\n<h4>🐦 X / Twitter Thread</h4>\n<p style=\"white-space: pre-line; background: #f8f9fa; padding: 12px; border-radius: 6px;\">{{ $json.TwitterThread }}</p>\n<h4>✉️ Email Newsletter Snippet</h4>\n<p><strong>Subject:</strong> {{ $json.NewsletterSubject }}</p>\n<p style=\"white-space: pre-line; background: #f8f9fa; padding: 12px; border-radius: 6px;\">{{ $json.NewsletterBody }}</p>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        144
+      ],
+      "id": "1a69fbd6-d4bb-4b1c-9b3b-f03fee8f3d0c",
+      "name": "Send a message",
+      "webhookId": "82d0888a-8088-42c5-b9dc-f558015dadf1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "232b6a59-775d-4381-8dcb-29851995dd1a",
+              "name": "record_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "bb65ab52-31ee-47df-8d77-e738d7cfeccf",
+              "name": "lead_name",
+              "value": "={{ $('On form submission').item.json['Brand or Product Name'] }} — {{ $json.output.newsletterSubject }}",
+              "type": "string"
+            },
+            {
+              "id": "7eb9b22e-57a2-4f0c-8f03-1d0c53217b8d",
+              "name": "lead_email",
+              "value": "Content Calendar AI",
+              "type": "string"
+            },
+            {
+              "id": "56233f93-52ac-459a-a663-83cca8c892a1",
+              "name": "tier",
+              "value": "Social Draft",
+              "type": "string"
+            },
+            {
+              "id": "c25510a8-d262-4a23-a033-efb628299c07",
+              "name": "draft_message",
+              "value": "={{ \"LinkedIn:\\n\" + $json.output.linkedinPost + \"\\n\\nInstagram:\\n\" + $json.output.instagramCaption + \"\\n\\nX / Twitter:\\n\" + $json.output.twitterThread + \"\\n\\nNewsletter Subject:\\n\" + $json.output.newsletterSubject + \"\\n\\nNewsletter Body:\\n\" + $json.output.newsletterBody }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        96
+      ],
+      "id": "6c4136ef-430b-4fe9-81c3-0192c76f86ef",
+      "name": "Prepare Approval Payload"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "egbn6AvYe5dyX1YW",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/egbn6AvYe5dyX1YW",
+          "cachedResultName": "Human-in-the-Loop Approvals - Husseini"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        160
+      ],
+      "id": "be4b8b01-e441-44cb-a65f-88be041e66e1",
+      "name": "Call 'Human-in-the-Loop Approvals - Husseini'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "172f462a-ea83-496d-998b-a7b0b973ac42",
+              "leftValue": "={{ $json.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1152,
+        160
+      ],
+      "id": "0c30558a-93e2-49c0-9470-dcc17b49b836",
+      "name": "Draft Approved?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Recipient Email'] }}",
+        "subject": "=Draft Not Approved: {{ $('On form submission').item.json['Brand or Product Name'] }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; color: #1f2937; max-width: 600px; margin: 0 auto; line-height: 1.6;\">   <h2 style=\"margin-bottom: 12px; color: #111827;\">     Draft Not Approved: {{ $('On form submission').item.json['Brand or Product Name'] }}   </h2>   <hr style=\"border: none; border-top: 1px solid #e5e7eb; margin: 12px 0;\" />   <p>     The generated social and newsletter draft for     <strong>{{ $('On form submission').item.json['Brand or Product Name'] }}</strong>     was declined during review and was <strong>not</strong> added to Content Calendar AI.   </p>   <div style=\"background: #f3f4f6; padding: 12px 14px; border-radius: 6px; margin: 16px 0;\">     <p style=\"margin: 0 0 6px;\">       <strong>Audience &amp; Tone:</strong>       {{ $('On form submission').item.json['Target Audience & Tone'] }}     </p>     <p style=\"margin: 0;\">       <strong>Submitted Topic:</strong>       {{ $('On form submission').item.json['Core Topic or Source Text'] }}     </p>   </div>   <p style=\"margin-bottom: 0;\">     Adjust the topic, angle, or tone and submit the form again whenever you're ready for a fresh draft.   </p> </div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1456,
+        368
+      ],
+      "id": "56a428bf-aa6c-4aff-965b-05d2568fbc8f",
+      "name": "Send a message1",
+      "webhookId": "9fbacbc7-c7ff-42b9-8194-66f8a4ba941e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approval Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approval Payload": {
+      "main": [
+        [
+          {
+            "node": "Call 'Human-in-the-Loop Approvals - Husseini'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Human-in-the-Loop Approvals - Husseini'": {
+      "main": [
+        [
+          {
+            "node": "Draft Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Approved?": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "xt1DDX75McJR5JBh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "e8db2fb4-7da2-4ea1-8fe8-9dea964673e4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
+  },
+  "nodeGroups": [],
+  "id": "QdoeWDmQCejOjIHg",
+  "tags": []
+}
