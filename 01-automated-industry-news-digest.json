@@ -1,0 +1,212 @@
+{
+  "name": "Automated Industry News Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay":,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position":,
+      "id": "ea6ed252-469e-4159-a4a8-04e212d3f0b0",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://theverge.com",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position":,
+      "id": "82335307-1310-4b72-b9c1-e9086f953c24",
+      "name": "Fetch AI & Automation News"
+    },
+    {
+      "parameters": {
+        "jsCode": "const nowMs = Date.now();\nconst sevenDaysMs = 7 * 24 * 60 * 60 * 1000;\nconst seen = new Set();\nconst picked = [];\n\nfor (const item of $input.all()) {\n const data = item.json || {};\n const title = String(data.title || '').trim();\n const link = String(data.link || '').trim();\n if (!title || !link) continue;\n\n const key = link.toLowerCase();\n if (seen.has(key)) continue;\n\n const rawDate = data.isoDate || data.pubDate || '';\n const parsed = rawDate ? Date.parse(rawDate) : NaN;\n if (!Number.isNaN(parsed) && nowMs - parsed > sevenDaysMs) continue;\n\n seen.add(key);\n const snippet = String(data.contentSnippet || data.content || '')\n .replace(/<[^>]*>/g, ' ')\n .replace(/\\s+/g, ' ')\n .trim()\n .slice(0, 280);\n\n picked.push({\n title,\n link,\n snippet,\n published: rawDate || 'Recent',\n });\n\n if (picked.length >= 8) break;\n}\n\nconst digestText = picked\n .map(\n (entry, idx) =>\n `${idx + 1}. ${entry.title}\\nDate: ${entry.published}\\nLink: ${entry.link}\\nSummary: ${entry.snippet}`\n )\n .join('\\n\\n');\n\nreturn [\n {\n json: {\n storyCount: picked.length,\n digestText,\n reportDate: new Date().toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo' }),\n },\n },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position":,
+      "id": "2ee4b545-6890-4ecb-8703-a02638bfe493",
+      "name": "Filter Recent Headlines"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "67c408c9-c5d3-4e55-bb45-c7e7f0d91258",
+              "leftValue": "={{ $json.storyCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position":,
+      "id": "73609d1c-a97a-4658-b890-2f85a60c6c95",
+      "name": "Has Fresh Stories?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are preparing a concise weekly industry news digest for an AI automation & e-commerce content pipeline.\n\nUsing ONLY the headlines below, return clean HTML (no markdown code fences, no <html> or <body> tags) with:\n1. \"Top 5 Stories\": for each story, a bold linked headline (<a href=\"...\">Title</a>), a 2-sentence plain-English takeaway, and why it matters for small businesses or e-commerce teams.\n2. \"3 Ready-to-Paste Content Topics\": three short angle blocks formatted so each one can be pasted directly into the \"Core Topic or Source Text\" field of AI Content & Social Media Repurposer.\n\nHeadlines:\n{{ $json.digestText }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [896, -96],
+      "id": "01cdffba-7a6e-4a29-af58-764669765a1a",
+      "name": "Summarize Digest & Topic Ideas"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position":,
+      "id": "2e20b24d-9666-4fd2-8b23-edc5f7a37201",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_HERE",
+        "subject": "=AI & Automation News Digest ({{ $('Filter Recent Headlines').item.json.reportDate }})",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [1248, -96],
+      "id": "15d1212a-763c-4463-8dfe-ace51173781d",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch AI & Automation News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AI & Automation News": {
+      "main": [
+        [
+          {
+            "node": "Filter Recent Headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Recent Headlines": {
+      "main": [
+        [
+          {
+            "node": "Has Fresh Stories?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Fresh Stories?": {
+      "main": [
+        [
+          {
+            "node": "Summarize Digest & Topic Ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarize Digest & Topic Ideas",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Digest & Topic Ideas": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "errorWorkflow": "YOUR_ERROR_WORKFLOW_ID",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "YOUR_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}
